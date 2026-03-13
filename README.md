@@ -74,6 +74,10 @@ python bot.py
 /reset
 ```
 
+## Deployment
+
+For the Ubuntu server deployment flow for this repo, see `DEPLOY.md`.
+
 ## Notes
 
 - This scaffold is intentionally narrow for demo speed.

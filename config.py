@@ -7,11 +7,43 @@ try:
     from dotenv import find_dotenv, load_dotenv
 except ImportError:
     def find_dotenv(*, usecwd: bool = True) -> str:
-        _ = usecwd
+        start = Path.cwd() if usecwd else Path(__file__).resolve().parent
+        for base in (start, *start.parents):
+            candidate = base / ".env"
+            if candidate.exists():
+                return str(candidate)
         return ""
 
     def load_dotenv(_path: Optional[str] = None) -> bool:
-        return False
+        if not _path:
+            return False
+
+        path = Path(_path)
+        if not path.exists():
+            return False
+
+        loaded = False
+        for raw_line in path.read_text(encoding="utf-8").splitlines():
+            line = raw_line.strip()
+            if not line or line.startswith("#"):
+                continue
+            if line.startswith("export "):
+                line = line[7:].strip()
+            if "=" not in line:
+                continue
+
+            name, value = line.split("=", 1)
+            name = name.strip()
+            if not name:
+                continue
+
+            value = value.strip()
+            if len(value) >= 2 and value[0] == value[-1] and value[0] in {'"', "'"}:
+                value = value[1:-1]
+            os.environ.setdefault(name, value)
+            loaded = True
+
+        return loaded
 
 
 _DOTENV_PATH = find_dotenv(usecwd=True)

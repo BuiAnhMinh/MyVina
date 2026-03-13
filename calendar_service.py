@@ -17,6 +17,10 @@ class CalendarService:
     def __init__(self, settings: Settings):
         self.settings = settings
 
+    def ensure_credentials(self) -> str:
+        self._get_credentials()
+        return self.settings.google_token_path
+
     def _get_credentials(self) -> Credentials:
         token_path = Path(self.settings.google_token_path)
         credentials_path = Path(self.settings.google_credentials_path)
@@ -36,6 +40,7 @@ class CalendarService:
                     )
                 flow = InstalledAppFlow.from_client_secrets_file(str(credentials_path), SCOPES)
                 creds = flow.run_local_server(port=0)
+            token_path.parent.mkdir(parents=True, exist_ok=True)
             token_path.write_text(creds.to_json())
         return creds
 
